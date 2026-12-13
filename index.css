@@ -8,6 +8,7 @@
     --purple_text: #6b63bf;
     --orange_text: #d28b40;
     --yellow_text: #d5d443;
+    --red_text: #c24a4a;
 }
 
 @font-face {
@@ -51,7 +52,8 @@ body {
     align-items: center;
 
     width: 100%;
-    height: 100%;
+    height: auto;
+    min-height: 100%;
 
     padding: 0;
     margin: 0;
@@ -113,7 +115,7 @@ body {
     align-items: flex-start;
 
     width: 90%;
-    height: 75%;
+    min-height: 75vh;
 
     gap: 2vh;
 
@@ -187,8 +189,9 @@ body {
 }
 
 .build_description {
-    font-family: "Moria_DF";
-    font-size: 0.8rem;
+    /* Moria_DF has no accented lowercase glyphs */
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.95rem;
     color: white;
 
     text-align: center;
@@ -196,6 +199,226 @@ body {
     width: 75%;
 }
 
+
+.section_title {
+    font-family: "Moria_DF";
+    font-size: 1.2rem;
+    color: white;
+
+    text-align: center;
+}
+
+.build_wargear {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 1vh;
+    width: 80%;
+}
+
+/* ---------------------------------------------------------------- Wargear */
+
+.wargear_container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 90%;
+    gap: 2vh;
+    padding: 2vh 0 4vh 0;
+
+    font-family: "Moria_DF";
+    color: white;
+}
+
+.wargear_filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    gap: 0.5rem;
+}
+
+.wargear_filter {
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--gray_text);
+    background-color: var(--button_unselected);
+
+    border: 1px solid var(--button_selected);
+    border-radius: calc(0.5rem - 2px);
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+}
+
+.wargear_filter:hover,
+.wargear_filter.selected {
+    color: white;
+    background-color: var(--button_selected);
+}
+
+.wargear_content {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+
+    width: 100%;
+    gap: 2vw;
+}
+
+.wargear_levels {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    flex: 1;
+    gap: 0.8rem;
+}
+
+.wargear_level {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 0.4rem;
+    padding: 0.5rem;
+    border: 1px solid var(--button_selected);
+    border-radius: calc(0.5rem - 2px);
+}
+
+.wargear_level.wide {
+    flex-basis: 100%;
+    box-sizing: border-box;
+}
+
+.wargear_level_label {
+    font-size: 0.9rem;
+    color: var(--yellow_text);
+}
+
+.wargear_grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+
+    gap: 0.5rem;
+}
+
+.build_wargear .wargear_grid {
+    justify-content: center;
+}
+
+.wargear_item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 6rem;
+    padding: 0.3rem;
+
+    background-color: var(--button_unselected);
+    border: 1px solid var(--button_selected);
+    border-radius: calc(0.5rem - 2px);
+    cursor: pointer;
+}
+
+.wargear_item:hover,
+.wargear_item:focus-visible {
+    background-color: var(--button_selected);
+    outline: none;
+}
+
+.wargear_item.quality_common { border-color: var(--gray_text); }
+.wargear_item.quality_rare { border-color: var(--green_text); }
+.wargear_item.quality_epic { border-color: var(--purple_text); }
+.wargear_item.quality_legendary { border-color: var(--orange_text); }
+
+.quality_text_common { color: var(--gray_text); }
+.quality_text_rare { color: var(--green_text); }
+.quality_text_epic { color: var(--purple_text); }
+.quality_text_legendary { color: var(--orange_text); }
+
+.wargear_icon {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.wargear_name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.wargear_detail {
+    position: sticky;
+    top: 2vh;
+
+    flex: 0 0 30%;
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.6rem;
+    padding: 1rem;
+
+    background-color: var(--button_unselected);
+    border: 1px solid var(--button_selected);
+    border-radius: calc(0.5rem - 2px);
+
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+}
+
+.wargear_detail_hint {
+    color: var(--gray_text);
+    text-align: center;
+}
+
+.wargear_detail_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    gap: 0.8rem;
+}
+
+.wargear_detail_name {
+    font-size: 1.1rem;
+}
+
+.wargear_detail_slot {
+    font-size: 0.8rem;
+    color: var(--gray_text);
+}
+
+.wargear_stat { color: var(--gray_text); }
+.wargear_bonus { color: var(--green_text); }
+.wargear_negative { color: var(--red_text); }
+
+.wargear_description {
+    font-size: 0.8rem;
+    color: var(--gray_text);
+}
+
+.wargear_source {
+    font-size: 0.7rem;
+    color: var(--gray_text);
+}
+
+@media (max-width: 900px) {
+    .main_container,
+    .wargear_content {
+        flex-direction: column;
+    }
+
+    .wargear_detail {
+        position: static;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+}
 
 .hero_image_container {
     width: 80%;

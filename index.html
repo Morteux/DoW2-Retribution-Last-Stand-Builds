@@ -9,9 +9,10 @@
 
     <link rel="stylesheet" type="text/css" href="index.css" />
 
+    <script src="data/game_data.js"></script>
     <script src="index.js"></script>
 
-    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
 </head>
 
 <body>
@@ -81,12 +82,33 @@
             <div id="build_role" class="build_role"></div>
             <div id="build_description" class="build_description"></div>
 
+            <div id="build_wargear" class="build_wargear" style="display: none;">
+                <div class="section_title">Equipo recomendado</div>
+                <div id="build_wargear_list" class="wargear_grid"></div>
+            </div>
+
         </div>
 
         <div class="hero_image_container">
             <img id="hero_image" class="hero_image" src="">
         </div>
 
+    </div>
+
+    <div class="wargear_container">
+        <div id="wargear_title" class="section_title">Equipo desbloqueable por nivel</div>
+
+        <div id="wargear_filters" class="wargear_filters"></div>
+
+        <div class="wargear_content">
+            <div id="wargear_levels" class="wargear_levels"></div>
+
+            <div id="wargear_detail" class="wargear_detail">
+                <div class="wargear_detail_hint">Pasa el ratón o pulsa sobre un objeto para ver sus detalles.</div>
+            </div>
+        </div>
+
+        <div class="wargear_source">Datos extraídos de los archivos de Dawn of War II: Retribution (modo La Última Batalla).</div>
     </div>
 
 </body>

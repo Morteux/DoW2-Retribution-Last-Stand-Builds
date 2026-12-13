@@ -25,13 +25,158 @@ function fillBuildsSelect(builds, select_id) {
     }
 }
 
+var currentHero = "farseer";
+var currentSlot = "all";
+
+var wargearSlots = {
+    "all": "Todo",
+    "accessory": "Accesorios",
+    "commander": "Comandante",
+    "armor": "Armadura",
+    "melee": "Cuerpo a cuerpo",
+    "ranged": "A distancia"
+};
+
 function changeHero(panel_id) {
     for (let i = 0; i < heroes_panel.length; i++) {
         document.getElementById(heroes_panel[i]).style.display = "none";
     }
 
     document.getElementById(panel_id).style.display = "";
+
+    currentHero = panel_id.replace("_panel", "");
+    renderWargearFilters();
+    renderWargearLevels();
 }
+
+// ---------------------------------------------------------------- Wargear (data/game_data.js)
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function wargearTile(id) {
+    const item = gameWargear[id];
+    if (item === undefined) {
+        return "";
+    }
+
+    return `<div class="wargear_item quality_${item.quality}" data-wargear="${escapeHtml(id)}" tabindex="0">
+        <img class="wargear_icon" src="images/wargear/${escapeHtml(item.icon)}" alt="" loading="lazy">
+        <div class="wargear_name">${escapeHtml(item.name)}</div>
+    </div>`;
+}
+
+function renderWargearFilters() {
+    let html = "";
+    for (const slot in wargearSlots) {
+        const selected = slot === currentSlot ? " selected" : "";
+        html += `<button class="wargear_filter${selected}" onclick="changeWargearSlot('${slot}')">${wargearSlots[slot]}</button>`;
+    }
+    document.getElementById("wargear_filters").innerHTML = html;
+}
+
+function changeWargearSlot(slot) {
+    currentSlot = slot;
+    renderWargearFilters();
+    renderWargearLevels();
+}
+
+function renderWargearLevels() {
+    const hero = gameHeroes[currentHero];
+    if (hero === undefined) {
+        return;
+    }
+
+    document.getElementById("wargear_title").innerHTML = "Equipo desbloqueable por nivel: " + escapeHtml(hero.name);
+
+    let html = "";
+    for (const level of hero.levels) {
+        const items = level.wargear.filter((id) => currentSlot === "all" || (gameWargear[id] && gameWargear[id].slot === currentSlot));
+        if (items.length === 0) {
+            continue;
+        }
+
+        const label = level.level === 0 ? "Equipo por defecto" : "Nivel " + level.level;
+        const wide = items.length > 3 ? " wide" : "";
+        html += `<div class="wargear_level${wide}">
+            <div class="wargear_level_label">${label}</div>
+            <div class="wargear_grid">${items.map(wargearTile).join("")}</div>
+        </div>`;
+    }
+
+    document.getElementById("wargear_levels").innerHTML = html;
+}
+
+function unlockLevel(id) {
+    const hero = gameHeroes[currentHero];
+    for (const level of hero.levels) {
+        if (level.wargear.includes(id)) {
+            return level.level;
+        }
+    }
+    return undefined;
+}
+
+function showWargearDetail(id) {
+    const item = gameWargear[id];
+    if (item === undefined) {
+        return;
+    }
+
+    const level = unlockLevel(id);
+    const levelText = level === undefined ? "" : (level === 0 ? "Equipo por defecto" : "Se desbloquea en el nivel " + level);
+    const lines = (list, cssClass) => list.map((text) => `<div class="${cssClass}">${escapeHtml(text)}</div>`).join("");
+
+    document.getElementById("wargear_detail").innerHTML = `
+        <div class="wargear_detail_header">
+            <img class="wargear_icon" src="images/wargear/${escapeHtml(item.icon)}" alt="">
+            <div>
+                <div class="wargear_detail_name quality_text_${item.quality}">${escapeHtml(item.name)}</div>
+                <div class="wargear_detail_slot">${wargearSlots[item.slot] || ""}${levelText ? " · " + levelText : ""}</div>
+            </div>
+        </div>
+        ${lines(item.stats, "wargear_stat")}
+        ${lines(item.bonus, "wargear_bonus")}
+        ${lines(item.negative, "wargear_negative")}
+        <div class="wargear_description">${escapeHtml(item.description)}</div>`;
+}
+
+// Build "equipo": list of wargear ids, either the full blueprint path or its last segment (e.g. "staff_teleportation").
+function findWargearId(key) {
+    if (gameWargear[key] !== undefined) {
+        return key;
+    }
+
+    const hero = gameHeroes[currentHero];
+    for (const level of hero.levels) {
+        for (const id of level.wargear) {
+            if (id.endsWith("\\" + key)) {
+                return id;
+            }
+        }
+    }
+    return undefined;
+}
+
+function renderBuildWargear(build) {
+    const ids = (build.equipo || []).map(findWargearId).filter((id) => id !== undefined);
+    document.getElementById("build_wargear").style.display = ids.length > 0 ? "" : "none";
+    document.getElementById("build_wargear_list").innerHTML = ids.map(wargearTile).join("");
+}
+
+function onWargearEvent(event) {
+    const tile = event.target.closest(".wargear_item");
+    if (tile !== null) {
+        showWargearDetail(tile.dataset.wargear);
+    }
+}
+
+addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("mouseover", onWargearEvent);
+    document.addEventListener("click", onWargearEvent);
+    document.addEventListener("focusin", onWargearEvent);
+});
 
 function changeBuild(builds, image_path, key) {
     if (key === undefined) {
@@ -42,9 +187,15 @@ function changeBuild(builds, image_path, key) {
     document.getElementById("build_role").innerHTML = builds[key].rol;
     document.getElementById("build_description").innerHTML = builds[key].descripcion;
     document.getElementById("hero_image").src = image_path + builds[key].imagen;
+
+    renderBuildWargear(builds[key]);
 }
 
 // Image configuration: from a 1920x1080 image, crop to 1060x980 and shift -625px left
+
+// Each build may add "equipo": an array of wargear ids from data/game_data.js
+// (full blueprint path or just its last segment, e.g. "staff_teleportation").
+// They are shown under the description as "Equipo recomendado".
 
 
 var buildsFarseer = {
