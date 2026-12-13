@@ -189,8 +189,9 @@ body {
 }
 
 .build_description {
-    font-family: "Moria_DF";
-    font-size: 0.8rem;
+    /* Moria_DF has no accented lowercase glyphs */
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.95rem;
     color: white;
 
     text-align: center;
